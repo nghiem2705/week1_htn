@@ -95,11 +95,16 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Start_IT(&htim2);
-  setTimer(1000, 0);
-  led_7seg_set_digit(2, 0, 0);
-  led_7seg_set_digit(0, 1, 0);
-  led_7seg_set_digit(2, 2, 0);
-  led_7seg_set_digit(5, 3, 0);
+  setTimer(50, 0);
+  led_7seg_set_digit(1, 0, 0);
+  led_7seg_set_digit(2, 1, 0);
+  led_7seg_set_digit(0, 2, 0);
+  led_7seg_set_digit(0, 3, 0);
+  led_7seg_set_colon(1);
+
+  int sec = 0;
+  int min = 12 ;
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -109,6 +114,24 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+	  if (timer_flag[0] >= 1) {
+		  sec++;
+		  if(sec >= 60) {
+			  min++ ;
+			  sec = 0 ;
+		  }
+
+		  if (min >= 60) {
+			  min = 0 ;
+		  }
+
+		  led_7seg_set_digit(min / 10, 0, 0);
+		  led_7seg_set_digit(min % 10, 1, 0);
+		  led_7seg_set_digit(sec / 10, 2, 0);
+		  led_7seg_set_digit(sec % 10, 3, 0);
+
+		  setTimer(50, 0);
+	  }
   }
   /* USER CODE END 3 */
 }
@@ -216,9 +239,9 @@ static void MX_TIM2_Init(void)
 
   /* USER CODE END TIM2_Init 1 */
   htim2.Instance = TIM2;
-  htim2.Init.Prescaler = 9;
+  htim2.Init.Prescaler = 340-1;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 7999999;
+  htim2.Init.Period = 100-1;
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim2) != HAL_OK)
@@ -300,7 +323,7 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 	if (htim->Instance == htim2.Instance) {
-//		timerRun();
+		timerRun();
 		led_7seg_display();
 	}
 }
